@@ -28,7 +28,7 @@ public class VehicleController {
     }
 
     @PostMapping
-    public ResponseEntity<Vehicle> createSupply(@Valid @RequestBody Vehicle vehicle) {
+    public ResponseEntity<Vehicle> createVehicle(@Valid @RequestBody Vehicle vehicle) {
         Vehicle created = crisisService.createVehicle(vehicle);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
