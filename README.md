@@ -1,4 +1,4 @@
-# 🌍 [DisasterRelief]
+# 🌍 DisasterRelief
 
 
 ## 📝 Project Overview
@@ -10,11 +10,11 @@ sending out support vehicles and monitoring the progress of the disaster's relie
 ---
 
 ## ⚙️ Tech Stack & Prerequisites
-To run this application locally, ensure your machine meets the minimum version constraints outlined below:
+To run this application locally, ensure your machine meets the constraints outlined below:
 
-*   **Language & Runtime:** [Java]
-*   **Web Framework:** [Spring Boot]
-*   **Database:** [PostgreSQL]
+*   **Language & Runtime:** Java
+*   **Web Framework:** Spring Boot
+*   **Database:** PostgreSQL
 *   **Production Dependencies:**
     *   `spring-boot-starter-data-jpa` - Communication with the database.
     *   `spring-boot-starter-webmvc` - Managing endpoints.
@@ -36,7 +36,8 @@ Follow these precise steps to provision your local development environment:
    ```
    *(Open the newly created `.env` file and insert your local database credentials).*
 
-5. **Start** the application (through an IDE).
+
+3. **Start** the application (through an IDE).
 
 ---
 
@@ -44,36 +45,43 @@ Follow these precise steps to provision your local development environment:
 
 All request payloads and response bodies must strictly communicate via valid JSON.
 
-| HTTP Method | URL Path | Required JSON Payload Keys | Expected Status | Description / Purpose |
-| :--- | :--- | :--- | :---: | :--- |
-| `GET` | `/api/v1/resources` | None | `200 OK` | Retrieves a filtered list of all environmental data points. |
-| `POST` | `/api/v1/resources` | `{"title": "string", "quantity": "number"}` | `21 Created` | Creates a new record in the ecosystem tracker. |
-| `PUT` | `/api/v1/resources/:id` | `{"quantity": "number"}` | `200 OK` | Updates specific metrics of an existing issue tracker entry. |
-| `DELETE` | `/api/v1/resources/:id` | None | `204 No Content` | Removes a corrupted or duplicate entry from the live database. |
+| HTTP Method | URL Path                       | Required JSON Payload Keys                                                                                                               | Expected Status  | Description / Purpose                                             |
+|:------------|:-------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------|:----------------:|:------------------------------------------------------------------|
+| `GET`       | `/api/incidents`               | None                                                                                                                                     |     `200 OK`     | Retrieves a list of all reported incidents.                       |
+| `GET`       | `/api/incidents/{id}`          | None                                                                                                                                     |     `200 OK`     | Retrieves details of a specific incident by ID.                   |
+| `POST`      | `/api/incidents`               | `{"location": "string", "description": "string"}` *(optional: `"requiredSupplyType": "string"`, `"requiredSuppliesQuantity": "number"`)* |  `201 Created`   | Reports a new incident (defaults `status` to `REPORTED`).         |
+| `PUT`       | `/api/incidents/{id}`          | `{"location": "string", "description": "string"}` *(optional: `"requiredSupplyType": "string"`, `"requiredSuppliesQuantity": "number"`)* |     `200 OK`     | Updates an existing incident record.                              |
+| `PUT`       | `/api/incidents/dispatch/{id}` | `{"vehicleId": "number"}`                                                                                                                |     `200 OK`     | Dispatches a vehicle to the incident specified by `{id}`.         |
+| `DELETE`    | `/api/incidents/{id}`          | None                                                                                                                                     | `204 No Content` | Removes an incident record from the database.                     |
+| `GET`       | `/api/supplies`                | None                                                                                                                                     |     `200 OK`     | Retrieves a list of all supply items.                             |
+| `GET`       | `/api/supplies/available`      | None                                                                                                                                     |     `200 OK`     | Retrieves a list of all currently available supplies.             |
+| `GET`       | `/api/supplies/{id}`           | None                                                                                                                                     |     `200 OK`     | Retrieves details of a specific supply item by ID.                |
+| `POST`      | `/api/supplies`                | `{"name": "string", "quantity": "number", "unit": "string"}`                                                                             |  `201 Created`   | Adds a new supply item to the inventory (`name` must be unique).  |
+| `PUT`       | `/api/supplies/{id}`           | `{"name": "string", "quantity": "number", "unit": "string"}`                                                                             |     `200 OK`     | Updates details of an existing supply item.                       |
+| `DELETE`    | `/api/supplies/{id}`           | None                                                                                                                                     | `204 No Content` | Removes a supply item from the inventory.                         |
+| `GET`       | `/api/vehicles`                | None                                                                                                                                     |     `200 OK`     | Retrieves a list of all registered vehicles.                      |
+| `GET`       | `/api/vehicles/{id}`           | None                                                                                                                                     |     `200 OK`     | Retrieves details of a specific vehicle by ID.                    |
+| `POST`      | `/api/vehicles`                | `{"callSign": "string", "status": "AVAILABLE, DISPATCHED, or MAINTENANCE"}` *(optional: `"assignedIncident": {"id": "number"}`)*         |  `201 Created`   | Registers a new vehicle in the fleet (`callSign` must be unique). |
+| `PUT`       | `/api/vehicles/{id}`           | `{"callSign": "string", "status": "AVAILABLE, DISPATCHED, or MAINTENANCE"}` *(optional: `"assignedIncident": {"id": "number"}`)*         |     `200 OK`     | Updates details of an existing vehicle.                           |
+| `DELETE`    | `/api/vehicles/{id}`           | None                                                                                                                                     | `204 No Content` | Removes a vehicle from the fleet.                                 |
 
 ### 🛑 Standard Error Handling Response
 
-When data validation fails or unexpected edge cases occur, the API guarantees a unified response schema:
-
-```json
-{
-  "status": 400,
-  "error": "Bad Request",
-  "message": "Field 'quantity' must be a positive integer value.",
-  "timestamp": "2026-10-07T14:02:00Z"
-}
-```
+For the purpose of error handling we use a global exception handler, which returns a cohesive error message
+rather than a standard `HTTP 500` error. As for data validation, we use a validator which prevents malformed data
+from being passed into the system.
 
 ---
 
 ## External review of the code:
 
-After a deep analysis of your code.
-Our team of independent experts have not found any major problems with your code base.
-However we have some questions about the AddOrUpdateSupply function. Since you already have the
-Update funtion right below it what was the reason for naming it 'AddOrUpdateSupply' instead of
-simply naming it AddSupply?
-Another minor infringment is that your team is using @DATA annotation in your DTO whilst the
-Record Java Type is a more modern and safer practice as it increases safety and reduces the
+After a deep analysis of your code,
+our team of independent experts have not found any major problems with your code base.
+However, we have some questions about the `AddOrUpdateSupply` function. Since you already have the
+`Update` function right below it, what was the reason for naming it `AddOrUpdateSupply`, instead of
+simply naming it `AddSupply`?
+
+Another minor infringement is that your team is using `@DATA` annotation in your DTO whilst the
+`Record` Java Type is a more modern and safer practice, as it increases safety and reduces the
 possibility of errors.
 
