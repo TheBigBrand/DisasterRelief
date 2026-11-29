@@ -16,8 +16,8 @@ To run this application locally, ensure your machine meets the constraints outli
 *   **Web Framework:** Spring Boot
 *   **Database:** PostgreSQL
 *   **Production Dependencies:**
-    *   `spring-boot-starter-data-jpa` - Communication with the database.
-    *   `spring-boot-starter-webmvc` - Managing endpoints.
+    *   `Spring Data JPA` - Communication with the database.
+    *   `Spring Web MVC` - Endpoint management.
 
 ---
 
